@@ -38,6 +38,7 @@ cd ~/Desktop/source/secretj-claude-config && ./install.sh
 | 신규 서비스 구축 워크플로 | `skills/build-service/` |
 | 문서 작성 규칙 | `rules/korean-tech-writing.md`, `skills/html-doc/` |
 | 블로그·카페 글쓰기 규칙 | `skills/blog-post/` |
+| 공부 기록 글 문체 | `skills/study-note/` |
 
 여기에 **범용 개발 워크플로는 넣지 않는다.** 사내 설정 저장소가 정본으로 들고 있다. 아래 "사내 설정과의 경계" 를 본다.
 
@@ -158,6 +159,7 @@ symlink 로 걸린 것들은 로컬에서 고치면 저장소에 바로 반영�
 | 한국어 기술문서 통제 언어 8규칙 | `rules/korean-tech-writing.md` |
 | HTML 문서 포맷(Apple 톤 기술 메모) | `skills/html-doc/` |
 | 블로그·카페 작성 법칙 | `skills/blog-post/` |
+| 공부 기록 글 문체(해요체) | `skills/study-note/` |
 | 검증 절차 | `skills/verify/` |
 
 `CLAUDE.md` 끝에 `@~/.claude/CLAUDE.private.md` 를 import 한다. 소속·이름처럼 공개하면 안 되는 규칙은 거기 둔다 — `.gitignore` 로 차단돼 있고 `install.sh` 가 없으면 빈 파일로 만든다.
@@ -171,6 +173,7 @@ symlink 로 걸린 것들은 로컬에서 고치면 저장소에 바로 반영�
 | `/verify` | 테스트·린트·타입체크·빌드를 찾아 실행하고 출력을 근거로 남기는 검증 게이트 | 허용 |
 | `/html-doc` | "HTML 로 문서 만들어줘" 의 기본 포맷 — Apple 톤 기술 메모, 좌측 목차 2단, scroll-spy | 허용 |
 | `/blog-post` | 네이버 블로그·카페 원고 법칙 — 채널 분기, 제목 공식, 문체, 해시태그, 캡처, 발행 게이트 | 허용 |
+| `/study-note` | 공부 기록 글 문체 — 해요체, 질문형 제목, 직접 돌린 예제, 한국 블로그 근거, AI 말투 금지 | 허용 |
 | `/build-service` | 7개 subagent 를 PM 오케스트레이션으로 묶어 신규 서비스를 0에서 구축하는 8 Phase 워크플로 | **차단** |
 | `/distill` | 세션에서 발견한 비자명한 도메인 지식을 Obsidian 에 구조화해 축적 | **차단** |
 | `/sync-knowledge` | Obsidian 지식을 저장소 `CLAUDE.md` 의 "도메인 지식" 섹션으로 내보내 팀 공유 | **차단** |
