@@ -1,8 +1,9 @@
 #!/bin/bash
 # statusLine 스크립트 — 플랜 사용 한도와 이 대화의 비중을 상태줄에 한 줄로 보여 준다.
 #
-# 출력 예: Opus 5.5 · 이 대화 24% · 세션 50% ↻17:30 · 주간 35% ↻10/08 09:00
+# 출력 예: me@example.com · Opus 5.5 · 이 대화 24% · 세션 50% ↻17:30 · 주간 35% ↻10/08 09:00
 #
+#   이메일  로그인한 계정. ~/.claude/work-email-domains 에 적은 도메인이면 청록, 아니면 자홍
 #   세션    5시간 한도 사용률 (rate_limits.five_hour). /usage 의 "Current session" 과 같다
 #   주간    7일 한도 사용률 (rate_limits.seven_day)
 #   이 대화 세션 사용량 중 이 대화의 비중. 입력 JSON 에 없는 값이라 아래 장부로 센다
@@ -125,6 +126,27 @@ def show(label, pct, resets_at, fmt):
         text += " ↻" + time.strftime(fmt, time.localtime(resets_at))
     return text
 
+def work_domains():
+    """회사 메일 도메인 목록. 한 줄에 하나. 도메인은 공개 저장소에 넣지 않으려고 로컬 파일에서 읽는다."""
+    path = os.environ.get("CLAUDE_WORK_DOMAINS_FILE") or os.path.expanduser("~/.claude/work-email-domains")
+    try:
+        with open(path) as f:
+            lines = [line.split("#")[0].strip().lower().lstrip("@") for line in f]
+    except OSError:
+        return set()
+    return {d for d in lines if d}
+
+def account_part():
+    """로그인한 계정 이메일. CLAUDE_CONFIG_DIR 이 있으면 그 안의 .claude.json, 없으면 ~/.claude.json 을 읽는다."""
+    cfg = os.environ.get("CLAUDE_CONFIG_DIR")
+    path = os.path.join(cfg, ".claude.json") if cfg else os.path.expanduser("~/.claude.json")
+    with open(path) as f:
+        email = (json.load(f).get("oauthAccount") or {}).get("emailAddress")
+    if not isinstance(email, str) or not email:
+        return []
+    color = "36" if email.rsplit("@", 1)[-1].lower() in work_domains() else "35"  # 회사 청록, 개인 자홍
+    return [f"\033[{color}m{email}\033[0m"]
+
 def model_part():
     name = (data.get("model") or {}).get("display_name")
     return [name.split(" (")[0]] if isinstance(name, str) and name else []
@@ -148,7 +170,7 @@ def seven_part():
 
 # 칸마다 따로 감싼다. 한 칸이 실패해도 나머지는 찍는다.
 parts = []
-for part in (model_part, five_part, seven_part):
+for part in (account_part, model_part, five_part, seven_part):
     try:
         parts += part()
     except Exception:

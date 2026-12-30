@@ -27,6 +27,14 @@ argument-hint: "[문서 주제]"
 6. `scroll-margin-top` 으로 앵커 오프셋을 잡는다
 7. 비교표·다이어그램은 무채색 박스로 그린다
 
+## 디자인 시스템
+
+색·글자·간격·컴포넌트는 `~/Desktop/docs/tech-memo-ds/project/` 의 "기술 메모" 시스템을 따른다. 먼저 그 `README.md` 와 `components/<Comp>/README.md` 를 읽는다.
+
+- 단독 HTML: `components/bundle.css` 와 토큰을 인라인하고 루트에 `class="memo"` 를 둔다.
+- Confluence: `templates/confluence-macro.html` 로 시작한다.
+- 폴더가 없으면 아래 재사용 규칙으로 진행한다.
+
 ## 재사용
 
 **이전에 만든 문서가 로컬에 있으면 그 구조와 CSS 를 그대로 가져오고 섹션 내용만 교체한다.**

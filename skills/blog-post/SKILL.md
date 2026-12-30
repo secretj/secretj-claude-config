@@ -1,13 +1,13 @@
 ---
 name: blog-post
-description: 네이버 블로그(secret_jin94)와 네이버 카페 원고 작성·검수 규칙. 채널마다 어미·소제목·분량·해시태그 개수가 다르다. 제목 공식, 문체, 글 구조, 해시태그 비율, 캡처 규칙, 발행 게이트를 담는다. "블로그 글 써줘", "포스팅", "네이버 글", "카페에 올릴 글", "후기 써줘" 같은 요청에 사용한다. 발행·등록은 사용자가 시킬 때만 한다.
+description: 네이버 블로그(secret_jin94)와 네이버 카페 원고 작성·검수 규칙과 사용자 어투(references/00-tone.md). 채널마다 어미·소제목·분량·해시태그 개수가 다르다. 제목 공식, 문체, 글 구조, 해시태그 비율, 캡처 규칙, 발행 게이트를 담는다. "블로그 글 써줘", "포스팅", "네이버 글", "카페에 올릴 글", "후기 써줘" 같은 요청에 사용한다. 발행·등록은 사용자가 시킬 때만 한다.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 argument-hint: "[글 주제 또는 원고 경로]"
 ---
 
 # 네이버 글 작성 규칙
 
-작업장은 `~/Desktop/blog/` 다. 원고 정본은 `posts/` 아래 한 파일이다.
+작업장은 `~/Desktop/source/jin/blog/` 다. 원고 정본은 `posts/` 아래 한 파일이다.
 
 ## ⓪ 먼저 채널을 정한다
 
@@ -26,12 +26,13 @@ argument-hint: "[글 주제 또는 원고 경로]"
 | 파일 | 언제 읽나 |
 |---|---|
 | `references/05-cafe.md` ★ | **카페 글이면 가장 먼저** — 블로그와의 차이표가 여기 있다 |
+| `references/00-tone.md` ★★★ | **블로그 본문 쓰기 전 가장 먼저** — 최신 어투 요약(2026-11-12). 사용자 에디터 수정 패턴을 여기에 모은다. 다른 파일과 부딪치면 이 파일이 이긴다 |
 | `references/02-body.md` ★ | **블로그 본문 쓰기 전 항상** — 어미와 줄바꿈이 문체의 8할 |
 | `references/01-title.md` | 제목 확정할 때 |
 | `references/03-hashtags.md` | 블로그 태그 짤 때 |
 | `references/04-capture.md` | 사진 고르고 캡션 쓸 때 |
-| `~/Desktop/blog/05-작업-컨텍스트.md` | 에디터 자동화·시행착오 기록. **§27 카페** / §29 말투 / §30 사진 삽입 / §31 유입 진단 |
-| `~/Desktop/blog/automation/README.md` | 툴체인 사용법 |
+| `~/Desktop/source/jin/blog/05-작업-컨텍스트.md` | 에디터 자동화·시행착오 기록. **§27 카페** / §29 말투 / §30 사진 삽입 / §31 유입 진단 |
+| `~/Desktop/source/jin/blog/automation/README.md` | 툴체인 사용법 |
 
 `05-작업-컨텍스트.md` 는 세션 기록이라 이 저장소에 넣지 않는다. 로컬 작업장에서 읽는다.
 
@@ -65,7 +66,7 @@ argument-hint: "[글 주제 또는 원고 경로]"
 ### ① 쓰기 전 — 이길 수 있는 키워드인지 본다
 
 ```bash
-cd ~/Desktop/blog/automation && python3 kw_scout.py "후보1" "후보2" "후보3"
+cd ~/Desktop/source/jin/blog/automation && python3 kw_scout.py "후보1" "후보2" "후보3"
 ```
 
 판정은 **경쟁 밀도 × 콘텐츠 장벽** 2축이다. 경쟁이 꽉 차도(≥27) 상위 글이 얇으면 `틈새` 로 잡히고, 그 키워드가 노려볼 만한 것이다. 경쟁 수만 보면 인기 키워드가 전부 포화로 찍힌다.
@@ -74,7 +75,7 @@ cd ~/Desktop/blog/automation && python3 kw_scout.py "후보1" "후보2" "후보3
 ### ② 쓴 뒤 — 게이트를 통과시킨다
 
 ```bash
-cd ~/Desktop/blog/automation && ./prepub.sh ../posts/33.새글.md
+cd ~/Desktop/source/jin/blog/automation && ./prepub.sh ../posts/33.새글.md
 ```
 
 종료 코드 1이면 **올리지 않는다.** 검수·사진계획·키워드정찰을 한 번에 돌린다.
@@ -96,7 +97,7 @@ cd ~/Desktop/blog/automation && ./prepub.sh ../posts/33.새글.md
 ### ④ 올린 뒤
 
 ```bash
-cd ~/Desktop/blog/automation && python3 rank_track.py && python3 sync_status.py
+cd ~/Desktop/source/jin/blog/automation && python3 rank_track.py && python3 sync_status.py
 ```
 
 ## 카페 작업 순서

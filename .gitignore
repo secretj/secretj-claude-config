@@ -11,6 +11,11 @@ private/
 # claude.ai 에서 동기화된 번들 스킬 — Anthropic 자산이고 자동 갱신된다. 추적하지 않는다.
 skills/synced/
 
+# 출처와 라이선스를 확인하지 않은 외부 스킬, 지운 스킬의 보관함, 작업 인수인계 문서
+skills/security-audit/
+skills/.trash/
+.handoffs/
+
 # 로컬 전용 — 소속·이름 등 식별 정보와 게이트 대상 경로
 CLAUDE.private.md
 git-gate-dirs
