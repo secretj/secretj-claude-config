@@ -5,7 +5,6 @@
     "     ../install.sh --mcp 를 실행하거나 아래 claude mcp add-json 명령을 직접 쓴다.",
     "",
     "claude mcp add-json --scope user codegraph '{\"type\":\"stdio\",\"command\":\"codegraph\",\"args\":[\"serve\",\"--mcp\"]}'",
-    "claude mcp add-json --scope user playwright '{\"type\":\"stdio\",\"command\":\"npx\",\"args\":[\"-y\",\"@playwright/mcp@latest\"]}'",
     "claude mcp add-json --scope user notion '{\"type\":\"http\",\"url\":\"https://mcp.notion.com/mcp\"}'",
     "",
     "회사/조직 전용 MCP 서버는 이 저장소에 넣지 않는다."
@@ -18,11 +17,10 @@
       "args": ["serve", "--mcp"]
     },
 
-    "playwright": {
+    "stagehand": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"],
-      "env": {}
+      "command": "node",
+      "args": ["<로컬 stagehand MCP 스크립트의 절대 경로>"]
     },
 
     "notion": {

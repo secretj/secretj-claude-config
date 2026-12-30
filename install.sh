@@ -50,10 +50,19 @@ link_dir() {
   ok "$name/ → $src"
 }
 
-say "[1/6] 디렉토리 symlink"
+# 저장소에서 없앤 디렉토리를 가리키는 끊긴 링크를 지운다. 살아 있는 링크와 남의 링크는 두고 간다.
+prune_dir() {
+  local dst="$CLAUDE_DIR/$1"
+  [ -L "$dst" ] && [ ! -e "$dst" ] || return 0
+  case "$(readlink "$dst")" in
+    "$REPO"/*) run "rm '$dst'"; ok "$1/ - 끊긴 symlink 정리" ;;
+  esac
+}
+
+say "[1/5] 디렉토리 symlink"
 link_dir skills
 link_dir hooks
-link_dir templates
+prune_dir templates
 run "chmod +x '$REPO/hooks/'*.sh 2>/dev/null || true"
 
 # ── 2. 파일 단위 symlink (CLAUDE.md, settings.json) ───────────────
@@ -69,7 +78,7 @@ link_file() {
 }
 
 say ""
-say "[2/6] 전역 설정 파일"
+say "[2/5] 전역 설정 파일"
 # CLAUDE.md 가 다른 저장소로 걸려 있으면 백업 후 이 저장소로 회수한다.
 prev_claude="$(readlink "$CLAUDE_DIR/CLAUDE.md" 2>/dev/null || true)"
 if [ -n "$prev_claude" ] && [ "$prev_claude" != "$REPO/CLAUDE.md" ]; then
@@ -193,7 +202,7 @@ link_each() {
 }
 
 say ""
-say "[3/6] agents / rules"
+say "[3/5] agents / rules"
 # 저장소에서 사라진 파일을 가리키는 끊긴 symlink 를 지운다.
 # link_each 는 저장소에 "있는" 파일만 순회하므로, 삭제된 agent/rule 의 링크는
 # 이 단계가 없으면 ~/.claude 에 영구히 남아 Claude Code 가 깨진 항목을 읽는다.
@@ -216,57 +225,9 @@ link_each rules
 prune_dangling agents
 prune_dangling rules
 
-# ── 4. memory — 복사 (symlink 아님) ──────────────────────────────
-# 새로 쌓이는 memory 가 공개 저장소로 흘러들지 않도록 일부러 복사한다.
-# 이미 있는 파일은 덮어쓰지 않는다.
+# ── 4. MCP 서버 (옵션) ───────────────────────────────────────────
 say ""
-say "[4/6] memory (복사 — 기존 파일 보존)"
-MEM_KEY="$(printf '%s' "$HOME" | sed 's|/|-|g')"
-MEM_DIR="$CLAUDE_DIR/projects/$MEM_KEY/memory"
-run "mkdir -p '$MEM_DIR'"
-copied=0; skipped=0
-for f in "$REPO/memory"/*.md; do
-  [ -e "$f" ] || continue
-  base="$(basename "$f")"
-  [ "$base" = "MEMORY.md" ] && continue
-  if [ -e "$MEM_DIR/$base" ]; then skipped=$((skipped+1)); continue; fi
-  run "cp '$f' '$MEM_DIR/$base'"
-  copied=$((copied+1))
-done
-ok "memory — 신규 ${copied}개 복사, 기존 ${skipped}개 보존 ($MEM_DIR)"
-
-# MEMORY.md 인덱스: 없는 줄만 덧붙인다
-if [ "$DRY" = 0 ]; then
-  touch "$MEM_DIR/MEMORY.md"
-  # 줄 전체가 아니라 링크 대상 파일(`](foo.md)`)로 중복을 판단한다.
-  # 같은 memory 를 가리키는 줄이 이미 있으면 문구가 달라도 덧붙이지 않는다.
-  /usr/bin/python3 - "$REPO/memory/MEMORY.md" "$MEM_DIR/MEMORY.md" <<'PYIDX'
-import io, re, sys
-src, dst = sys.argv[1], sys.argv[2]
-target = re.compile(r'\]\(([^)]+\.md)\)')
-def key(line):
-    m = target.search(line)
-    return m.group(1) if m else line.strip()
-dst_lines = io.open(dst, encoding='utf-8').read().split('\n')
-have = {key(l) for l in dst_lines if l.strip()}
-add = []
-for l in io.open(src, encoding='utf-8').read().split('\n'):
-    if not l.strip() or key(l) in have:
-        continue
-    have.add(key(l))
-    add.append(l)
-if add:
-    body = '\n'.join([l for l in dst_lines if l.strip()] + add) + '\n'
-    io.open(dst, 'w', encoding='utf-8').write(body)
-print('  ✓ MEMORY.md — %d줄 추가' % len(add))
-PYIDX
-else
-  say "  [dry] MEMORY.md 인덱스 병합"
-fi
-
-# ── 5. MCP 서버 (옵션) ───────────────────────────────────────────
-say ""
-say "[5/6] MCP 서버"
+say "[4/5] MCP 서버"
 if [ "$DO_MCP" = 0 ]; then
   say "  건너뜀 (--mcp 로 활성화)"
 elif [ ! -f "$REPO/mcp/mcp-servers.json" ]; then
@@ -283,9 +244,9 @@ else
   done
 fi
 
-# ── 6. 검증 ─────────────────────────────────────────────────────
+# ── 5. 검증 ─────────────────────────────────────────────────────
 say ""
-say "[6/6] 결과"
+say "[5/5] 결과"
 if [ "$DRY" = 1 ]; then
   say "  dry-run 이라 아무것도 바꾸지 않았습니다."
 else
@@ -298,7 +259,6 @@ else
   printf '  skills   : %s개%s\n' \
     "$(ls -1d "$REPO/skills"/*/ 2>/dev/null | grep -vc '/synced/$' | tr -d ' ')" \
     "$([ -d "$REPO/skills/synced" ] && printf ' (+ claude.ai 동기화 번들)')"
-  printf '  memory   : %s개\n' "$(ls -1 "$MEM_DIR" 2>/dev/null | wc -l | tr -d ' ')"
 fi
 say ""
 say "완료. Claude Code 를 재시작하면 반영됩니다."

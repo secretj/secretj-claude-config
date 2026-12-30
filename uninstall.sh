@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # secretj-claude-config — 우리가 만든 symlink 만 제거한다.
-# .bak.* 백업과 memory 로 복사된 파일은 건드리지 않는다.
+# .bak.* 백업과 머지 복사한 settings.json 은 건드리지 않는다.
 
 set -euo pipefail
 
@@ -51,7 +51,6 @@ done
 echo ""
 echo "[3/3] 남은 것"
 echo "  · .bak.* 백업은 그대로 둡니다. 복원하려면 직접 mv 하세요."
-echo "  · memory 로 복사된 파일은 그대로 둡니다 (~/.claude/projects/*/memory/)."
 echo "  · MCP 서버 등록은 'claude mcp remove <name>' 으로 직접 지우세요."
 echo ""
 echo "완료."

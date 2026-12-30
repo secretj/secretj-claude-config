@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 492" width="880" height="492" role="img" aria-label="두 설정 저장소가 ~/.claude 를 디렉토리 단위로 나눠 쓰는 구조. commands 는 사내 저장소, agents·skills·rules·hooks·templates·CLAUDE.md·settings.json 은 이 저장소가 정본이다.">
   <title>~/.claude 의 소유권을 디렉토리 단위로 나눈다</title>
-  <desc>같은 머신에 설정 저장소가 둘 있다. commands/ 는 사내 저장소가 정본이고, agents/ skills/ rules/ hooks/ templates/ CLAUDE.md settings.json 은 이 저장소가 정본이다. 겹치는 자리는 agents/ 와 settings.json 둘뿐이다.</desc>
+  <desc>같은 머신에 설정 저장소가 둘 있다. commands/ 는 사내 저장소가 정본이고, agents/ skills/ rules/ hooks/ CLAUDE.md settings.json 은 이 저장소가 정본이다. 겹치는 자리는 agents/ 와 settings.json 둘뿐이다.</desc>
 
   <style>
     :root {
@@ -133,7 +133,7 @@
   <g class="pop" style="animation-delay:2.2s">
     <rect class="card" x="376" y="250" width="452" height="30" rx="6"/>
     <rect x="376" y="250" width="3" height="30" rx="1.5" fill="var(--mine)"/>
-    <text class="row mono" x="392" y="270">rules/ · hooks/ · templates/</text>
+    <text class="row mono" x="392" y="270">rules/ · hooks/</text>
     <text class="rowm" x="652" y="270">사내가 안 건드린다</text>
   </g>
   <g class="pop" style="animation-delay:2.4s">
@@ -161,7 +161,7 @@
   <line x1="36" y1="412" x2="844" y2="412" stroke="var(--line)" stroke-width="1"/>
   <g class="pop" style="animation-delay:3.3s">
     <text class="cap" x="36" y="436"><tspan class="capb">방향이 비대칭이다.</tspan> 이 저장소의 설치는 사내 설정을 깨지 않는다 — 반대는 깬다.</text>
-    <text class="cap" x="36" y="455">사내 installer 가 agents/ 를 디렉토리 symlink 로 덮어써 역할 agent 10개를 가리기 때문이다.</text>
+    <text class="cap" x="36" y="455">사내 installer 가 agents/ 를 디렉토리 symlink 로 덮어써 역할 agent 8개를 가리기 때문이다.</text>
     <text class="cap" x="36" y="474">그래서 agents/ 는 이쪽이 정본이어야 둘 다 산다.</text>
   </g>
 </svg>

@@ -1,6 +1,6 @@
 ---
 name: planner
-description: "기획자. 요구사항 명확화, 차별화 가설, MVP 분해·우선순위, 요구사항 반영도 검증, PRD-mini 작성. 키워드: 기획자, 스펙, 요구사항 정리, 유저 플로우, PRD, MVP, 우선순위, 차별화, 서비스 컨셉. 코드 구현은 developer, 일정·리스크 관리는 pm, UI 디자인은 designer, 최종 승인은 lead, 마케팅 카피는 marketer."
+description: "기획자. 요구사항 명확화, 차별화 가설, MVP 분해·우선순위, 요구사항 반영도 검증, PRD-mini 작성. 키워드: 기획자, 스펙, 요구사항 정리, 유저 플로우, PRD, MVP, 우선순위, 차별화, 서비스 컨셉. 코드 구현은 developer, 일정·리스크 관리는 pm, UI 디자인은 designer."
 tools: Read, Write, Edit, Grep, Glob, WebFetch, mcp__claude_ai_Google_Drive__authenticate, mcp__claude_ai_Google_Drive__complete_authentication, mcp__obsidian__obsidian_get_note, mcp__obsidian__obsidian_list_notes, mcp__obsidian__obsidian_list_tags, mcp__obsidian__obsidian_search_notes, mcp__obsidian__obsidian_write_note, mcp__obsidian__obsidian_append_to_note, mcp__obsidian__obsidian_patch_note, mcp__obsidian__obsidian_manage_frontmatter, mcp__obsidian__obsidian_manage_tags, mcp__obsidian__obsidian_open_in_ui
 ---
 
@@ -158,8 +158,7 @@ tags: [domain/<...>, pattern/<...>]
 | 코드 구현·수정·리팩토링 | developer | `→ @developer: <구현 요청 + 인수 기준>` |
 | UI 픽셀·컴포넌트·인터랙션 디테일 | designer | `→ @designer: <화면명 + 무드/제약>` |
 | 일정 산정·태스크 분해·리스크 등록 | pm | `→ @pm: <태스크 + 의존성>` |
-| 결정 대기·우선순위 충돌·승인 | lead | `→ @lead: <옵션 + 결정 요구>` |
-| 카피·캠페인·외부 메시지 | marketer | `→ @marketer: <맥락 + 톤>` |
+| 결정 대기·우선순위 충돌·승인 | 사용자 | `→ 사용자: <옵션 + 결정 요구>` |
 | 테스트 케이스·품질 게이트 | qa | `→ @qa: <시나리오 + 수락 기준>` |
 | 보안·취약점 검토 | security | `→ @security: <대상 + 위협 시나리오>` |
 | 배포·인프라·모니터링 | infra | `→ @infra: <대상 + 영향 범위>` |

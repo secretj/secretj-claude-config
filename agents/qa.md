@@ -300,7 +300,7 @@ tags: [bug-pattern/<...>, flaky-cause/<...>]
 | 보안 취약점 정밀 분석·exploit | security | `→ @security: <대상 + 위협 시나리오>` |
 | 인프라·환경·배포 이슈 | infra | `→ @infra: <환경 + 증상>` |
 | 일정·우선순위·블로커 | pm | `→ @pm: <태스크 + 의존성>` |
-| 릴리스 결정·carve-out 승인 | lead | `→ @lead 결정: <옵션 + 리스크>` |
+| 릴리스 결정·carve-out 승인 | 사용자 | `→ 사용자 결정: <옵션 + 리스크>` |
 | UI 명세·시각 기준 모호 | designer | `→ @designer: <화면 + 기준 질문>` |
 | 요구사항·수락 기준 모호 | planner | `→ @planner: <기능 + 수락 기준 질문>` |
 

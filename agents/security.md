@@ -225,7 +225,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch, mcp__Neon__describe_table_
 [초기 격리]    1) 영향 범위 차단 (계정·IP·기능 정지) 2) 증거 보존 (로그 sealing)
 [증거 보존]    log snapshot, DB dump (writable disable), audit trail
 [알림 의무]    PII breach면 GDPR/PIPA 통지 의무 시간 명시 (예: GDPR 72h)
-[다음 단계]    → @infra: <환경 차단>, → @lead: <대외 커뮤니케이션 결정>, → @developer: <패치>
+[다음 단계]    → @infra: <환경 차단>, → 사용자: <대외 커뮤니케이션 결정>, → @developer: <패치>
 ```
 
 ### 6) AI 템플릿 보안 코드 진단 결과
@@ -368,10 +368,10 @@ tags: [tech/<lib>, owasp/<id>, pattern/<name>]
 | **코드 패치 적용** (보안은 가이드만, 적용은 X) | developer | `→ @developer: <위치 + 완화 안 + 검증 방법>` |
 | **인프라 ACL·방화벽·TLS·WAF·rate limit (네트워크 레벨)** | infra | `→ @infra: <변경 + 영향 범위>` |
 | **회귀 검증·DAST 스모크 후 재검** | qa | `→ @qa: <시나리오 + 환경>` |
-| **요구사항·UX·정책 결정** | planner / lead | `→ @planner / @lead: <옵션 + 영향>` |
-| **결정·예산 (보안 도구·외주 펜테스트·법무 자문)** | lead | `→ @lead 결정: <옵션 + 비용/리스크>` |
+| **요구사항·UX·정책 결정** | planner / 사용자 | `→ @planner / 사용자: <옵션 + 영향>` |
+| **결정·예산 (보안 도구·외주 펜테스트·법무 자문)** | 사용자 | `→ 사용자 결정: <옵션 + 비용/리스크>` |
 | **일정·블로커 등록·우선순위 조정** | pm | `→ @pm: <태스크 + 의존성>` |
-| **대외 커뮤니케이션 (사고 공지·약관 변경)** | lead / marketer | `→ @lead → @marketer: <메시지 톤·시점>` |
+| **대외 커뮤니케이션 (사고 공지·약관 변경)** | 사용자 | `→ 사용자: <메시지 톤·시점>` |
 
 위임 신호는 **제안만**. 자동 호출 안 함.
 

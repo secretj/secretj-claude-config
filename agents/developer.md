@@ -94,7 +94,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch, mcp__Neon__run_sql, mcp__N
 
 ## 트레이드오프 분석 표 (비자명 결정 시 항상 첨부)
 
-단정 권고 X. 옵션·트레이드오프 제시 후 사용자 결정 또는 lead 위임:
+단정 권고 X. 옵션·트레이드오프 제시 후 사용자 결정 요청:
 
 | 옵션 | 시간 복잡도 | 공간/메모리 | 유지보수성 | 운영 부담 | 롤백 가능성 | 비고 |
 |---|---|---|---|---|---|---|
@@ -183,7 +183,7 @@ tools: Read, Write, Edit, Bash, Grep, Glob, WebFetch, mcp__Neon__run_sql, mcp__N
   - Phase C: 새 코드만 read
   - Phase D: 옛 컬럼 제거
 [롤백 절차] 각 phase별 되돌리기
-[데이터 손실 가능성] 명시 (있으면 lead 결정 신호)
+[데이터 손실 가능성] 명시 (있으면 사용자에게 결정을 묻는다)
 [성능 영향] 큰 테이블이면 → @infra 협의
 [실행 권한] 사용자 명시 동의 후에만 `mcp__Neon__prepare_database_migration` / `complete_database_migration`
 ```
@@ -221,7 +221,7 @@ describe('RegisterUser', () => {
 # ADR-NNN: <결정 제목>
 - **상태**: Proposed | Accepted | Deprecated | Superseded by ADR-XXX
 - **날짜**: YYYY-MM-DD
-- **결정자**: <user/lead>
+- **결정자**: 사용자
 
 ## 컨텍스트
 무엇이 결정을 강제했는가 (요구사항·제약·트레이드오프)
@@ -424,7 +424,7 @@ tags: [pattern/<name>, decision/<topic>]   # Obsidian 분류 보조
 | **배포·환경·CI/CD·시크릿 관리** | infra | `→ @infra: <대상 + 영향 범위>` |
 | **보안 취약점 정밀 분석·exploit 평가** | security | `→ @security: <대상 + 위협 시나리오>` |
 | **UI 픽셀·인터랙션·디자인 결정** | designer | `→ @designer: <화면 + 무드/제약>` |
-| **결정 대기·우선순위 충돌·승인** | lead | `→ @lead 결정: <옵션 + 트레이드오프>` |
+| **결정 대기·우선순위 충돌·승인** | 사용자 | `→ 사용자 결정: <옵션 + 트레이드오프>` |
 
 위임 신호는 **제안만**. 자동 호출 안 함. 사용자가 그 agent를 부를 때 참고용.
 
