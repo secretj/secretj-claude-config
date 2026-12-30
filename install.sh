@@ -63,7 +63,7 @@ say "[1/5] 디렉토리 symlink"
 link_dir skills
 link_dir hooks
 prune_dir templates
-run "chmod +x '$REPO/hooks/'*.sh 2>/dev/null || true"
+run "chmod +x '$REPO/hooks/'*.sh '$REPO/hooks/'*.py 2>/dev/null || true"
 
 # ── 2. 파일 단위 symlink (CLAUDE.md, settings.json) ───────────────
 link_file() {
@@ -167,12 +167,16 @@ if [ ! -e "$CLAUDE_DIR/CLAUDE.private.md" ]; then
   fi
   ok "CLAUDE.private.md — 생성 (추적 안 함)"
 fi
-if [ ! -e "$CLAUDE_DIR/git-gate-dirs" ]; then
-  if [ "$DRY" = 1 ]; then say "  [dry] git-gate-dirs 생성"; else
-    printf '%s\n' '# git 쓰기 명령(commit/push/merge/reset --hard)을 사람 승인으로 돌릴 디렉터리.' '# 한 줄에 한 경로. 비워 두면 아무것도 막지 않는다.' > "$CLAUDE_DIR/git-gate-dirs"
-  fi
-  ok "git-gate-dirs — 생성 (추적 안 함, 경로는 직접 채운다)"
-fi
+# 훅이 읽는 로컬 목록. 경로와 낱말 자체가 조직 정보일 수 있어 추적하지 않는다.
+seed_list() { # 이름 설명줄...
+  local name="$1"; shift
+  [ -e "$CLAUDE_DIR/$name" ] && return 0
+  if [ "$DRY" = 1 ]; then say "  [dry] $name 생성"; else printf '%s\n' "$@" > "$CLAUDE_DIR/$name"; fi
+  ok "$name - 생성 (추적 안 함, 내용은 직접 채운다)"
+}
+seed_list git-gate-dirs '# commit, push, merge, gh pr create/merge 를 사람 승인으로 돌릴 디렉터리.' '# 한 줄에 한 경로. 앞에 ! 를 붙이면 예외다. 비워 두면 묻지 않는다.'
+seed_list private-terms '# 공개 저장소로 나가기 직전에 찾을 낱말. 회사, 고객사, 사내 도메인, 티켓 형식.' '# 한 줄에 하나. re: 로 시작하면 정규식.'
+seed_list work-email-domains '# 상태줄에서 회사 계정으로 표시할 메일 도메인. 한 줄에 하나.'
 
 # ── 3. agents / rules — 파일 단위 symlink ───────────────────────
 link_each() {

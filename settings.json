@@ -18,7 +18,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/hooks/gate-git-write.sh"
+            "command": "$HOME/.claude/hooks/guard.py",
+            "timeout": 30
           }
         ]
       }
@@ -31,6 +32,17 @@
             "type": "command",
             "command": "$HOME/.claude/hooks/remind-pr-qa.sh",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/hooks/check_before_stop.py",
+            "timeout": 20
           }
         ]
       }

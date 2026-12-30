@@ -5,7 +5,7 @@
 # 훅은 명령이 실행될 때마다 결정적으로 알린다. 테스트 케이스 작성과 댓글 등록은 모델이 한다.
 #
 # 대상 명령: gh pr create, gh pr ready, git push
-# 대상 디렉터리: gate-git-write.sh 와 같은 설정을 쓴다 (CLAUDE_GIT_GATE_DIRS 또는 ~/.claude/git-gate-dirs).
+# 대상 디렉터리: guard.py 와 같은 설정을 쓴다 (CLAUDE_GIT_GATE_DIRS 또는 ~/.claude/git-gate-dirs).
 # 비어 있으면 아무것도 하지 않는다.
 exec /usr/bin/python3 -c '
 import json, os, re, sys
@@ -20,10 +20,11 @@ dirs = [x for x in os.environ.get("CLAUDE_GIT_GATE_DIRS", "").split(":") if x]
 conf = os.environ.get("CLAUDE_GIT_GATE_CONFIG", os.path.expanduser("~/.claude/git-gate-dirs"))
 if not dirs and os.path.isfile(conf):
     dirs = [l.split("#")[0].strip() for l in open(conf)]
-dirs = [os.path.realpath(os.path.expanduser(x)) for x in dirs if x]
+skip = [os.path.realpath(os.path.expanduser(x[1:].strip())) for x in dirs if x.startswith("!")]
+dirs = [os.path.realpath(os.path.expanduser(x)) for x in dirs if x and not x.startswith("!")]
 cwd = os.path.realpath(d.get("cwd") or os.getcwd())
 hit = any(cwd == x or cwd.startswith(x + os.sep) or x in cmd for x in dirs)
-if not hit:
+if not hit or any(cwd == x or cwd.startswith(x + os.sep) for x in skip):
     sys.exit(0)
 msg = ("PR 을 게시했거나 원격 브랜치에 푸시했다. 워크스페이스 CLAUDE.local.md 의 "
        "\"PR 화면 테스트 댓글\" 규칙을 지금 수행한다. 기능 변화가 없으면 건너뛰고 그 이유를 한 줄로 알린다.")
