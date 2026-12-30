@@ -89,7 +89,7 @@ cd ~/Desktop/source/secretj-claude-config && ./install.sh
 |---|---|---|
 | `commands/` | **사내 저장소** | 범용 개발 워크플로 9개 + 사내 전용 9개 |
 | `agents/` | **이 저장소** | 역할 10개 + 탐색 6개. 사내 것은 접두사를 붙인 사본으로 공존 |
-| `skills/` | **이 저장소** | 개인 스킬 6개 |
+| `skills/` | **이 저장소** | 개인 스킬 8개 |
 | `rules/`, `hooks/`, `templates/`, `CLAUDE.md` | **이 저장소** | — |
 
 ### 어느 installer 를 돌리면 무슨 일이 생기나
@@ -133,7 +133,7 @@ done
 |---|---|---|
 | `CLAUDE.md` | `~/.claude/CLAUDE.md` | symlink |
 | `rules/` (1) | `~/.claude/rules/*.md` | 파일 단위 symlink |
-| `skills/` (6) | `~/.claude/skills` | 디렉토리 symlink |
+| `skills/` (8) | `~/.claude/skills` | 디렉토리 symlink |
 | `agents/` (16) | `~/.claude/agents/*.md` | 파일 단위 symlink |
 | `hooks/` | `~/.claude/hooks` | 디렉토리 symlink |
 | `templates/` | `~/.claude/templates` | 디렉토리 symlink |
@@ -166,7 +166,7 @@ symlink 로 걸린 것들은 로컬에서 고치면 저장소에 바로 반영�
 
 ---
 
-## skills (6)
+## skills (8)
 
 | 스킬 | 용도 | 자동 호출 |
 |---|---|---|
@@ -174,12 +174,13 @@ symlink 로 걸린 것들은 로컬에서 고치면 저장소에 바로 반영�
 | `/html-doc` | "HTML 로 문서 만들어줘" 의 기본 포맷 — Apple 톤 기술 메모, 좌측 목차 2단, scroll-spy | 허용 |
 | `/blog-post` | 네이버 블로그·카페 원고 법칙 — 채널 분기, 제목 공식, 문체, 해시태그, 캡처, 발행 게이트 | 허용 |
 | `/study-note` | 공부 기록 글 문체 — 해요체, 질문형 제목, 직접 돌린 예제, 한국 블로그 근거, AI 말투 금지 | 허용 |
+| `/english` | 매일 10분 영어 회화 게임. 진도와 복습 일정은 `tracker.py` 가 계산한다 | 허용 |
 | `/build-service` | 7개 subagent 를 PM 오케스트레이션으로 묶어 신규 서비스를 0에서 구축하는 8 Phase 워크플로 | **차단** |
 | `/distill` | 세션에서 발견한 비자명한 도메인 지식을 Obsidian 에 구조화해 축적 | **차단** |
 | `/sync-knowledge` | Obsidian 지식을 저장소 `CLAUDE.md` 의 "도메인 지식" 섹션으로 내보내 팀 공유 | **차단** |
 
 `verify` 는 **이름을 규약으로 쓴다.** 커밋 전 검증을 한 군데로 모으려는 의도다.
-Claude Code 가 이 이름을 보고 커밋 전에 자동 실행하는지는 이 저장소 안에 근거가 없다 — `CLAUDE.md` 규칙 4가 명시적으로 호출하게 해 두었다.
+Claude Code 가 이 이름을 보고 커밋 전에 자동 실행하는지는 이 저장소 안에 근거가 없다 — `CLAUDE.md` 규칙 5가 명시적으로 호출하게 해 두었다.
 
 ### 자동 호출을 차단한 기준
 
@@ -197,6 +198,7 @@ Claude Code 가 이 이름을 보고 커밋 전에 자동 실행하는지는 이
 skills/blog-post/
 ├── SKILL.md                 # ⓪ 채널 판별 → 절대 규칙 10개 → 채널별 작업 순서
 └── references/
+    ├── 00-tone.md      ★   # 최신 어투 요약. 다른 파일과 부딪치면 이 파일이 이긴다
     ├── 01-title.md          # 제목 공식 — 주력 키워드 맨 앞, 30~40자
     ├── 02-body.md       ★   # 블로그 문체 — 어미와 줄바꿈이 8할
     ├── 03-hashtags.md       # 주력 3 : 확장 12 : 롱테일 15
@@ -207,7 +209,7 @@ skills/blog-post/
 **두 채널은 어미가 반대다.** 블로그는 `~에요`/`~어요` 를 쓰고 `~습니다` 를 금지한다. 카페는 `~습니다` 가 주 어미다.
 소제목·형광펜·해시태그 개수·분량·발행 절차도 다르다. 그래서 `SKILL.md` 가 **채널 판별을 ⓪단계로** 둔다.
 
-작업장 자체는 `~/Desktop/blog/` 다. 세션 기록(`05-작업-컨텍스트.md`)과 자동화 툴체인(`automation/`)은 분량이 커서 이 저장소에 넣지 않고 로컬에서 읽는다.
+작업장 자체는 `~/Desktop/source/jin/blog/` 다. 세션 기록(`05-작업-컨텍스트.md`)과 자동화 툴체인(`automation/`)은 분량이 커서 이 저장소에 넣지 않고 로컬에서 읽는다.
 카페 규칙의 정본은 그 세션 기록의 §27 이고, `references/05-cafe.md` 가 그것을 추린 것이다.
 
 ---
@@ -283,6 +285,8 @@ export CLAUDE_GIT_GATE_DIRS="$HOME/work/repo-a:$HOME/work/repo-b"
 
 경로 자체가 조직 정보일 수 있어 설정 파일은 추적하지 않는다.
 
+`remind-pr-qa.sh` - **PostToolUse 훅.** 같은 디렉토리 목록 안에서 PR 을 올리거나 푸시하면, 화면 테스트 댓글을 갱신하라고 Claude 에게 알린다.
+
 `statusline.sh` — **statusLine 스크립트.** 훅은 아니지만 같은 디렉토리 symlink 로 설치된다. 플랜 사용 한도와 이 대화가 쓴 몫을 상태줄에 한 줄로 보여 준다.
 
 <p align="center">
@@ -292,6 +296,7 @@ export CLAUDE_GIT_GATE_DIRS="$HOME/work/repo-a:$HOME/work/repo-b"
 
 | 칸 | 뜻 | 출처 |
 |---|---|---|
+| 이메일 | 로그인한 계정. 도메인이 `~/.claude/work-email-domains` 에 있으면 청록, 없으면 자홍 | `.claude.json` |
 | `세션` | 5시간 한도 사용률. `/usage` 의 "Current session" 과 같다 | `rate_limits.five_hour` |
 | `주간` | 7일 한도 사용률 | `rate_limits.seven_day` |
 | `이 대화` | 세션 사용량 중 이 대화의 비중. 세션 8% 중 2%p 를 이 대화가 썼으면 25% | 직접 센다 |
