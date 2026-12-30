@@ -23,7 +23,10 @@ if not dirs and os.path.isfile(conf):
 skip = [os.path.realpath(os.path.expanduser(x[1:].strip())) for x in dirs if x.startswith("!")]
 dirs = [os.path.realpath(os.path.expanduser(x)) for x in dirs if x and not x.startswith("!")]
 cwd = os.path.realpath(d.get("cwd") or os.getcwd())
-hit = any(cwd == x or cwd.startswith(x + os.sep) or x in cmd for x in dirs)
+rest = cmd
+for x in skip:
+    rest = rest.replace(x, "")  # 다른 폴더에서 예외 폴더 경로를 적어 실행한 명령
+hit = any(cwd == x or cwd.startswith(x + os.sep) or x in rest for x in dirs)
 if not hit or any(cwd == x or cwd.startswith(x + os.sep) for x in skip):
     sys.exit(0)
 msg = ("PR 을 게시했거나 원격 브랜치에 푸시했다. 워크스페이스 CLAUDE.local.md 의 "

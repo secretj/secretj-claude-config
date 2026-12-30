@@ -141,7 +141,7 @@ done
 
 symlink 로 걸린 것들은 로컬에서 고치면 저장소에 바로 반영된다 — `git diff` 로 확인하고 커밋하면 다른 머신으로 넘어간다.
 
-**settings.json 이 symlink 가 아닌 이유**: Claude Code 가 이 파일에 자기 생성 블록(`autoMode.environment` 등 머신·조직 환경 정보)을 직접 써 넣는다. symlink 였다면 그게 공개 저장소로 흘러든다. 그래서 **저장소가 관리하는 키만 덮어쓰고 나머지 로컬 키는 보존**하는 머지 복사를 쓴다.
+**settings.json 이 symlink 가 아닌 이유**: Claude Code 가 이 파일에 자기 생성 블록(`autoMode.environment` 등 머신·조직 환경 정보)을 직접 써 넣는다. symlink 였다면 그게 공개 저장소로 흘러든다. 그래서 **저장소가 관리하는 키만 맞추고 나머지 로컬 키는 보존**하는 머지 복사를 쓴다. 관리하는 키는 `hooks`, `permissions`, `enabledPlugins`, `statusLine` 이다. `model` 같은 취향 키는 처음 설치할 때만 넣고, 이미 쓰던 설정이 있으면 값이 달라도 두고 이름만 알린다.
 
 **memory 를 넣지 않는 이유**: 예전에는 사본 19개를 두었다. 실제 메모리와 같은 것이 4개뿐이었고, 낡은 내용이 공개돼 있었다. 정본은 로컬 하나로 둔다.
 

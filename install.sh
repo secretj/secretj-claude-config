@@ -92,7 +92,7 @@ link_file CLAUDE.md
 # 저장소로 흘러든다. 그래서 "저장소 키만 덮어쓰고 나머지는 보존하는" 머지 복사를 쓴다.
 merge_settings() {
   local src="$REPO/settings.json" dst="$CLAUDE_DIR/settings.json"
-  if [ "$DRY" = 1 ]; then say "  [dry] settings.json 머지 (저장소 키만 덮어쓰기)"; return 0; fi
+  if [ "$DRY" = 1 ]; then say "  [dry] settings.json 머지 (훅, 권한, 플러그인, 상태줄만 맞춘다)"; return 0; fi
   # dst 가 symlink 면 파이썬 쓰기가 링크를 따라가 "남의 저장소 파일"을 덮어쓴다.
   # 다른 설정 저장소가 여기를 symlink 로 점유했을 수 있다. 내용만 가져와 실제 파일로 바꾼다.
   if [ -L "$dst" ]; then
@@ -130,8 +130,15 @@ def merge_hooks(live_h, repo_h):
             del out[ev]
     return out
 
+# 이 저장소가 늘 맞추는 키. 나머지(model 등)는 취향이라 이미 쓰던 설정이 있으면 건드리지 않는다.
+MANAGED = {'permissions', 'hooks', 'enabledPlugins', 'statusLine'}
+skipped = []
 merged = dict(live)
 for k, v in repo.items():
+    if live and k not in MANAGED:
+        if k not in live or live[k] != v:
+            skipped.append(k)
+        continue
     if k == 'permissions' and isinstance(live.get(k), dict):
         pm = dict(live[k])
         for pk, pv in v.items():
@@ -151,6 +158,8 @@ for k, v in repo.items():
 json.dump(merged, open(dst, 'w', encoding='utf-8'), indent=2, ensure_ascii=False)
 open(dst, 'a', encoding='utf-8').write('\n')
 kept = sorted(set(live) - set(repo))
+if skipped:
+    print('  저장소와 달라서 로컬대로 둔 키: ' + ', '.join(sorted(skipped)))
 print('  보존한 로컬 키: ' + (', '.join(kept) if kept else '없음'))
 foreign = sorted(ev for ev, es in (merged.get('hooks') or {}).items()
                  if any(not ours(e) for e in es))
