@@ -26,4 +26,16 @@ F=$(ls $TMPDIR/claude-statusline-*/ledger-*.json)
 /usr/bin/python3 -c "import json;d=json.load(open('$F'));d['convs']['A']['share']=30;json.dump(d,open('$F','w'))"
 run B 1 12 >/dev/null
 check "$(/usr/bin/python3 -c "import json;d=json.load(open('$F'));print(round(sum(c['share'] for c in d['convs'].values()),2) <= 12)")" "True" "합이 사용률 이하"
+echo "[계정] 이메일 색은 로컬 도메인 목록으로 정한다"
+CFG="$TMPDIR/cfg"; mkdir -p "$CFG"
+color() { # email domains-file-내용
+  printf '{"oauthAccount":{"emailAddress":"%s"}}' "$1" > "$CFG/.claude.json"
+  rm -f "$CFG/domains"; [ $# -gt 1 ] && printf '%b' "$2" > "$CFG/domains"
+  echo '{}' | CLAUDE_CONFIG_DIR="$CFG" CLAUDE_WORK_DOMAINS_FILE="$CFG/domains" "$SCRIPT" | grep -o $'\x1b\[3[0-9]m' | tr -dc '0-9m' 
+}
+check "$(color me@work.example '# 회사\nwork.example\n')" "36m" "정상: 목록에 있으면 청록"
+check "$(color me@home.example 'work.example\n')" "35m" "정상: 목록에 없으면 자홍"
+check "$(color me@work.example)" "35m" "실패: 파일이 없어도 이메일은 찍는다"
+check "$(color me@notwork.example 'work.example\n')" "35m" "경계: 끝만 같은 도메인은 다른 도메인이다"
+check "$(color me@WORK.example '@work.example')" "36m" "경계: 대소문자, 앞의 @, 줄바꿈 없는 끝줄"
 rm -rf "$TMPDIR"; exit $fail
