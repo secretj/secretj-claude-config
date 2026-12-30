@@ -55,7 +55,7 @@ cd ~/Desktop/source/secretj-claude-config && ./install.sh
 | `rules/` | 매 세션, 또는 `paths` 매칭 파일을 열 때 | 주제별로 분리한 규칙 본문 | `rules/*.md` → `~/.claude/rules/` |
 | `skills/` | 이름을 부를 때(`/name`), 또는 설명이 작업과 맞을 때 | 참조 자료와 반복 워크플로 | `skills/*/SKILL.md` |
 | agent 본문 | 그 서브에이전트가 돌 때만 | 방법론·체크리스트·산출물 포맷 | `agents/*.md` 본문 |
-| `hooks/` | 라이프사이클 이벤트마다 | **반드시 매번 일어나야 하는 것** | `hooks/*.sh` |
+| `hooks/` | 라이프사이클 이벤트마다 | **반드시 매번 일어나야 하는 것** | `hooks/` |
 | memory | 매 세션 (인덱스 + 본문) | 되돌아간 적 있는 판단·제약 | 로컬에만 둔다. 저장소에 넣지 않는다 |
 | MCP | 세션 시작 (도구 이름만) | 외부 시스템 연결 | `mcp/mcp-servers.example.json` |
 
@@ -258,25 +258,58 @@ PY
 
 ## hooks
 
-`gate-git-write.sh` — **PreToolUse 훅.** 지정한 디렉토리 안에서 `git commit` / `push` / `merge` / `reset --hard` 를 사람 승인(`ask`)으로 되돌린다.
+훅은 저절로 동작한다. 문제가 없으면 아무 말도 하지 않고, 검사하고 알리기만 한다. 파일을 고치거나 커밋하지 않는다.
 
-차단이 아니라 확인이다. 사용자가 요청한 커밋은 그대로 통과하고, 에이전트의 임의 실행만 멈춘다.
+| 훅 | 언제 | 하는 일 |
+|---|---|---|
+| `guard.py` | Bash 명령 직전 (PreToolUse) | 되돌리기 어려운 명령과 공개 유출을 사람에게 확인받는다 |
+| `check_before_stop.py` | 답변을 끝내기 직전 (Stop) | 코드를 고치고 검사를 안 돌렸으면 Claude 를 한 번 돌려보낸다 |
+| `remind-pr-qa.sh` | PR 이나 푸시 직후 (PostToolUse) | 게이트 폴더에서 화면 테스트 댓글을 갱신하라고 알린다 |
 
-훅이어야 하는 이유: 전역 `settings.local.json` 의 allow 목록에 `Bash(git commit:*)` 가 있으면 프로젝트 설정을 지워도 다시 허용된다. permissions 로는 못 막는다.
+### guard.py
 
-대상 디렉토리는 둘 중 하나로 준다. **비어 있으면 아무것도 막지 않는다.**
+차단이 아니라 확인(`ask`)이다. 전역 `settings.local.json` 의 allow 목록에 `Bash(git commit:*)` 가 있으면 permissions 로는 못 막아서 훅으로 둔다.
+
+| 묻는 것 | 범위 |
+|---|---|
+| `git commit` `push` `merge`, `gh pr create` `merge` | `~/.claude/git-gate-dirs` 에 적은 폴더 |
+| `git reset --hard`, `clean -f`, 강제 push, 기준 브랜치 원격 삭제, 원격에 없는 커밋이 있는 `branch -D` | 모든 폴더 (임시 폴더 제외) |
+| 홈, 저장소 전체, 저장소를 담은 폴더처럼 넓은 `rm -r` | 모든 폴더 (임시 폴더 안쪽 제외) |
+| 커밋, 푸시, PR 본문에 금지 낱말이나 토큰 모양이 있을 때 | origin 이 공개 GitHub 저장소일 때 |
+
+- 명령이 실제로 도는 폴더를 계산한다. `cd`, `git -C`, `git -c`, 변수 대입, `bash -c`, 서브셸, worktree 를 따라간다.
+- 게이트 폴더의 일인데 폴더를 알아내지 못했거나 명령을 다 읽지 못했으면 확인으로 보낸다.
+- 유출 검사는 새로 더한 줄만 본다. 저장소 공개 여부는 `gh` 로 묻고 하루 동안 기억한다.
 
 ```bash
-# 1) 설정 파일 — 한 줄에 한 경로. install.sh 가 빈 파일로 만들어 둔다
-$EDITOR ~/.claude/git-gate-dirs
-
-# 2) 환경변수 — 콜론 구분
-export CLAUDE_GIT_GATE_DIRS="$HOME/work/repo-a:$HOME/work/repo-b"
+$EDITOR ~/.claude/git-gate-dirs   # 한 줄에 한 경로. 앞에 ! 를 붙이면 예외. 비우면 묻지 않는다
+$EDITOR ~/.claude/private-terms   # 한 줄에 한 낱말. re: 로 시작하면 정규식
 ```
 
-경로 자체가 조직 정보일 수 있어 설정 파일은 추적하지 않는다.
+두 파일은 그 자체가 조직 정보일 수 있어 추적하지 않는다. 환경변수 `CLAUDE_GIT_GATE_DIRS`(콜론 구분)로도 줄 수 있다.
+한계: 이미 있던 스크립트 파일 안의 명령, `gh -R` 로 다른 저장소를 가리킨 명령, 목록에 없는 이름은 못 본다.
 
-`remind-pr-qa.sh` - **PostToolUse 훅.** 같은 디렉토리 목록 안에서 PR 을 올리거나 푸시하면, 화면 테스트 댓글을 갱신하라고 Claude 에게 알린다.
+### check_before_stop.py
+
+아래가 모두 참일 때만 알린다. 같은 수정에는 한 번만 알린다.
+
+1. 사용자가 마지막으로 말한 뒤에 코드 파일을 고쳤다
+2. 그 저장소에 돌릴 검사가 있다 (`go.mod`, `package.json` 의 scripts, `phpunit.xml`, `gradlew`, 옆에 있는 `test_*.py` 등)
+3. 마지막 수정 뒤에 검사를 돌린 기록이 없다
+4. 답변에서 못 돌렸다고 스스로 밝히지 않았다
+
+무인 실행(`claude -p`, SDK)에는 끼어들지 않는다. 서브에이전트가 고친 파일과 검사의 통과 여부는 보지 않는다.
+
+### 끄기와 기록
+
+`~/.claude/passive-off` 에 `guard`, `leak`, `check` 를 한 줄씩 적으면 그 항목만 꺼진다.
+울린 기록은 `~/.claude/cache/passive/log.jsonl` 에 시각, 종류, 폴더만 남는다. 명령 내용은 적지 않는다.
+
+```bash
+/usr/bin/python3 hooks/guard_test.py & /usr/bin/python3 hooks/check_before_stop_test.py & ./hooks/statusline.test.sh; wait
+```
+
+### statusline.sh
 
 `statusline.sh` — **statusLine 스크립트.** 훅은 아니지만 같은 디렉토리 symlink 로 설치된다. 플랜 사용 한도와 이 대화가 쓴 몫을 상태줄에 한 줄로 보여 준다.
 
@@ -380,6 +413,8 @@ MCP 도구 검색이 기본이라 쓰지 않는 도구는 컨텍스트를 거의
 | MCP 예시의 `playwright` | `stagehand` 로 바꿨다 |
 
 `planner` · `designer` · `architect` · `infra` · `pm` 도 이 기간에 호출이 없었지만 남겼다. 새 서비스를 만들 때 `build-service` 가 부르는 묶음이고 실제 산출물이 있다.
+
+같은 날 `gate-git-write.sh` 를 `guard.py` 로 바꾸고 `check_before_stop.py` 를 더했다. 옛 훅은 현재 폴더만 봐서 다른 폴더에서 `git -C` 나 `cd` 로 실행한 명령을 놓쳤다.
 
 설치된 컴퓨터에서는 `./install.sh` 를 다시 돌리면 지운 항목의 끊긴 링크가 정리된다.
 
