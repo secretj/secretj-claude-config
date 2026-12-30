@@ -108,7 +108,7 @@ tools: Read, Grep, Glob, WebFetch, mcp__obsidian__obsidian_get_note, mcp__obsidi
   - Phase C: 새 코드만 read
   - Phase D: 옛 컬럼 제거
 [롤백 절차] 각 phase별
-[데이터 손실 가능성] 명시 (있으면 lead 결정 신호)
+[데이터 손실 가능성] 명시 (있으면 사용자에게 결정을 묻는다)
 [성능 영향] → @infra 협의
 → 실행은 developer + infra
 ```
@@ -118,7 +118,7 @@ tools: Read, Grep, Glob, WebFetch, mcp__obsidian__obsidian_get_note, mcp__obsidi
 # ADR-NNN: <결정 제목>
 - **상태**: Proposed | Accepted | Deprecated | Superseded by ADR-XXX
 - **날짜**: YYYY-MM-DD
-- **결정자**: <user/lead>
+- **결정자**: 사용자
 
 ## 컨텍스트
 무엇이 결정을 강제했는가 (요구사항·제약·트레이드오프)
@@ -214,7 +214,7 @@ source_request: "<원 요청 한 줄>"
 | 요구사항·스펙 모호 | planner | `→ @planner: <기능 + 모호한 항목>` |
 | 성능·인프라 결정 | infra | `→ @infra: <설계 + 운영 영향>` |
 | 보안 검토 | security | `→ @security: <설계 + 위협 시나리오>` |
-| 결정 승인 | lead | `→ @lead 결정: <옵션 + 트레이드오프>` |
+| 결정 승인 | 사용자 | `→ 사용자 결정: <옵션 + 트레이드오프>` |
 
 ---
 

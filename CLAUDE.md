@@ -34,7 +34,6 @@
 ## 세션 규칙
 
 13. 작업이 끊기면 `/handoff`, 다음 세션은 `/resume-handoff` 로 재개한다.
-14. 비자명한 도메인 지식은 `/distill` 로 Obsidian 에 남긴다. 저장소에 공유할 것은 `/sync-knowledge`.
 
 <!-- 소속·이름 등 식별 정보는 공개 저장소에 두지 않는다. 로컬 전용 파일로 분리해 import 한다.
      install.sh 가 없으면 빈 파일로 만들어 둔다. -->
